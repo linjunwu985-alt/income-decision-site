@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>收入决策站 · 原型 v0.1：这个副业或这单活，值不值得做</title>
+<meta name="description" content="收入决策站交互原型：填资源约束，比较赚钱路径，看有出处的失败案例和思维模型，带走一个 4 周内能做完的小实验。原型未经用户测试，来源只有一人核对。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f8b'/%3E%3Crect x='14' y='18' width='36' height='6' rx='3' fill='%23fff'/%3E%3Crect x='14' y='30' width='26' height='6' rx='3' fill='%23fff'/%3E%3Crect x='14' y='42' width='18' height='6' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#1b1d21;--ink2:#555a63;--ink3:#8a9099;--line:#e3e5e9;
+  --accent:#1f5f8b;--accent-ink:#fff;--accent-soft:#e8f1f8;
+  --fact:#1f5f8b;--fact-soft:#e8f1f8;
+  --user:#1f7a4d;--user-soft:#e6f4ec;
+  --assump:#9a5b00;--assump-soft:#fff3d6;
+  --self:#6b4fa0;--self-soft:#f0ebfa;
+  --editor:#4a5560;--editor-soft:#eef0f2;
+  --hypo:#8a6100;--hypo-soft:#fff7d6;
+  --warn:#a8071a;--warn-soft:#fdecef;
+  --over:#8a6100;--over-soft:#fff7d6;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#e9ebee;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+b{font-weight:600}
+a{color:var(--accent)}
+.fine{font-size:12px;color:var(--ink3);font-weight:400}
+.warn-text{color:var(--warn)}
+.stage{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:24px;min-height:100%}
+.dev{width:270px;flex:0 0 270px;position:sticky;top:24px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-height:calc(100vh - 48px);overflow:auto}
+.dev h1{font-size:15px;margin:0 0 4px}
+.dev h2{font-size:12px;color:var(--ink3);margin:14px 0 4px;letter-spacing:.04em}
+.dev p{margin:0 0 8px;color:var(--ink2);font-size:12.5px}
+.dev button{display:block;width:100%;text-align:left;background:none;border:0;padding:5px 8px;border-radius:8px;font-size:13px;cursor:pointer}
+.dev button:hover{background:var(--accent-soft)}
+.phone{width:390px;flex:0 0 390px;height:calc(100vh - 48px);min-height:640px;max-height:860px;background:var(--bg);border-radius:36px;border:10px solid #111;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.app{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+.screen{display:none;padding:14px 16px 92px;animation:fade .18s}
+.screen.active{display:block}
+@keyframes fade{from{opacity:.3}to{opacity:1}}
+.top{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-weight:600;position:sticky;top:0;background:linear-gradient(var(--bg) 80%,transparent);padding:8px 0;z-index:5}
+.back{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;flex:0 0 32px}
+.h1{font-size:22px;line-height:1.35;margin:4px 0 8px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.brand{font-weight:700;font-size:13px;color:var(--accent);margin-bottom:12px}
+h3.sec{font-size:17px;margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card>h3{margin:0 0 8px;font-size:16px}
+.card>h4{margin:14px 0 6px;font-size:14px}
+.card p{margin:6px 0}
+.kv{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--ink2)}
+.kv dd{margin:0}
+ul,ol{padding-left:18px;margin:6px 0}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:11px;line-height:18px;padding:0 6px;border-radius:5px;white-space:nowrap;vertical-align:1px;margin-left:4px}
+.tag.fact{background:var(--fact-soft);color:var(--fact)}
+.tag.user{background:var(--user-soft);color:var(--user)}
+.tag.assump{background:var(--assump-soft);color:var(--assump)}
+.tag.self{background:var(--self-soft);color:var(--self)}
+.tag.editor{background:var(--editor-soft);color:var(--editor)}
+.tag.hypo{background:var(--hypo-soft);color:var(--hypo)}
+.src{display:inline-flex;font-size:11px;line-height:18px;padding:0 7px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;margin-left:5px;vertical-align:1px}
+.src.ok{border-color:#bcd6e8;color:var(--fact)}
+.src.pend{border-style:dashed;color:var(--over)}
+.src.dead{border-color:#e7a3ab;background:var(--warn-soft);color:var(--warn)}
+.alert{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.alert p{margin:6px 0 0}
+.alert.info{background:var(--accent-soft);color:#143d5c}
+.alert.warn{background:var(--warn-soft);color:#7a0614}
+.alert.over{background:var(--over-soft);color:#5c4000}
+.alert.assump{background:var(--assump-soft);color:#6b4000}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.wide{display:block;width:100%}
+.btn.sm{padding:6px 10px;font-size:13px}
+.ctabar{position:absolute;left:0;right:0;bottom:43px;padding:22px 16px 10px;background:linear-gradient(transparent,var(--bg) 38%);display:none;z-index:6}
+.ctabar.on{display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.field{margin:0 0 16px}
+.flabel{font-weight:600;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+textarea{min-height:76px;resize:vertical}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px}
+.choice{display:block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.choice.on{border-color:var(--accent);background:var(--accent-soft)}
+.choice small{display:block;color:var(--ink2)}
+.q{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;cursor:pointer}
+.q b{display:block;font-size:16px}
+.q span{color:var(--ink2);font-size:13px}
+.anchors{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:8px}
+.anchors a{flex:0 0 auto;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px}
+.chip{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;color:var(--ink2)}
+.chip.warn{border-color:#e7a3ab;background:var(--warn-soft);color:var(--warn)}
+.chip.ok{border-color:#bfe3cd;background:var(--user-soft);color:var(--user)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:10px;padding:10px 12px;font-size:14px}
+.box.know{background:var(--fact-soft)}
+.box.unknown{background:#f1f2f4}
+.result{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.result:last-child{border-bottom:0}
+.result .v{text-align:right}
+.result b{font-variant-numeric:tabular-nums}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{border:0;background:none;padding:8px 0 10px;color:var(--ink3);cursor:pointer;font-size:12px}
+.tabbar button.on{color:var(--accent);font-weight:700}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.2s;z-index:19}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;transform:translateY(104%);transition:transform .22s;z-index:20;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:78%;overflow:auto}
+.sheet.on{transform:none}
+.sheet h3{margin:4px 0 8px;font-size:16px}
+.x{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:#f1f2f4;cursor:pointer}
+.flash{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;opacity:0;transition:.2s;z-index:21;pointer-events:none;white-space:nowrap}
+.flash.on{opacity:1}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.item small{color:var(--ink2)}
+.status{font-size:11px;border-radius:5px;padding:1px 6px;margin-left:4px}
+.status.due{background:var(--warn-soft);color:var(--warn)}
+.status.run{background:var(--user-soft);color:var(--user)}
+.status.done{background:#eef0f2;color:var(--ink2)}
+.highlight{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+.srcline{font-size:13px;color:var(--ink2);margin-top:2px}
+.quote{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;color:var(--ink2);font-size:14px}
+@media (max-width:760px){
+  .dev{display:none}
+  .stage{padding:0}
+  .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;max-height:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="dev">
+    <h1>原型导航</h1>
+    <p>点击直达某个界面或异常状态。所有数字与来源来自同目录的 data.js。这是交互原型，未经用户测试。</p>
+    <h2>核心流程</h2>
+    <button data-go="home">S1 首页：问题入口</button>
+    <button data-go="constraints">S2 资源约束</button>
+    <button data-go="compare" data-preset="normal">S3 路径比较（已填条件）</button>
+    <button data-go="compare" data-preset="empty">S3 路径比较（未填条件）</button>
+    <button data-go="topic">S4 专题页</button>
+    <button data-go="ex-pack">S5 案例练习</button>
+    <button data-go="calc" data-preset="full">S6 计算工具（输入齐全）</button>
+    <button data-go="decision">S7 做判断</button>
+    <button data-go="plan">S8 实验计划</button>
+    <button data-go="experiments">我的实验列表</button>
+    <button data-go="update">S9 更新判断</button>
+    <h2>异常状态</h2>
+    <button data-go="compare" data-preset="nomatch">E1 无匹配结果</button>
+    <button data-go="topic" data-focus="missing">E2 信息不足</button>
+    <button data-go="topic" data-focus="dead">E3 来源失效</button>
+    <button data-go="calc" data-preset="missing">E4 计算条件缺失</button>
+    <button data-go="experiments">E5 记录未完成</button>
+    <button data-go="topic" data-focus="conflict">E6 证据冲突</button>
+    <button data-go="topic" data-focus="overdue">E7 数据复核逾期</button>
+    <button data-go="ex-pack" data-preset="skip">E8 跳过记录</button>
+    <button data-go="about" data-focus="disclosure">E9 商业关联：未填写</button>
+    <h2>其他</h2>
+    <button data-go="browse">浏览</button>
+    <button data-go="about">关于本站</button>
+    <p class="fine">计算结果只说明口径，不是收入承诺。</p>
+  </aside>
+
+  <div class="phone">
+    <div class="app" id="app">
+
+      <section class="screen" id="home">
+        <div class="brand">收入决策站 <span class="fine">暂名 · 原型</span></div>
+        <h1 class="h1">你现在想搞清楚什么？</h1>
+        <label class="field"><span class="fine">用自己的话描述</span><input type="text" id="q" placeholder="例如：有人找我剪视频，300 元值不值得接"></label>
+        <button class="q" onclick="startFlow()"><b>这个副业或这单活，值不值得做？</b><span>面前有一个具体机会，拿不准。先填条件，再看匹配的路径。</span></button>
+        <button class="q" onclick="go('topic',{focus:'exp'})"><b>我有一点技能，怎么拿到第一笔钱？</b><span>看一条路径的小实验：假设、预算上限、观察时间、停止条件。</span></button>
+        <button class="q" onclick="go('ex-pack',{caseId:DATA.cases[0].id})"><b>别人在类似的事情上是怎么失败的？</b><span>先看当时的信息，记录你的判断，再揭晓人物和结果。</span></button>
+        <button class="q" onclick="go('experiments')"><b>我已经在做了，要不要继续？</b><span>回到保存过的实验，按结果更新判断。</span></button>
+        <div class="card"><h3>这里怎么用</h3><p class="sub" style="margin:0">每条路径写明谁付款、要投入什么、什么情况下会失败。每个数字都标了性质和来源。看完带走一份 4 周内能做完、有停止条件的小实验。</p></div>
+      </section>
+
+      <section class="screen" id="constraints">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>资源约束</span></div>
+        <h1 class="h1">先说说你的条件</h1>
+        <p class="sub">只用于筛选和计算，不上传。可以跳过，跳过后有些结论会显示“信息不足”。</p>
+        <div class="card">
+          <div class="field"><div class="flabel">每周能投入多少时间 <span class="fine">含找客户和沟通</span></div><div class="seg" data-key="hours"></div></div>
+          <div class="field"><div class="flabel">最多能接受亏多少</div><div class="seg" data-key="loss"></div></div>
+          <div class="field"><div class="flabel">你会哪一类技能 <span class="fine">可多选，这里只记最后一个</span></div><div class="seg" data-key="skill"></div></div>
+          <div class="field"><div class="flabel">能等多久拿到第一笔钱</div><div class="seg" data-key="wait"></div></div>
+          <div class="field"><div class="flabel">现在有没有客户来源</div><div class="seg" data-key="channel"></div></div>
+        </div>
+        <label class="check"><input type="checkbox" onchange="S.skipped=this.checked"> 先跳过，直接看全部路径</label>
+        <button class="btn primary wide" onclick="go('compare')">查看匹配路径</button>
+      </section>
+
+      <section class="screen" id="compare">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>路径比较</span></div>
+        <h1 class="h1">和你条件相关的路径</h1>
+        <div id="compareList"></div>
+        <div class="card"><h3>为什么没有“月入”和“成功率”</h3><p class="sub" style="margin:0">这些路径没有完整的样本和分母，所以不显示成功率、收益排名和“平均月入”。排序依据是你条件的匹配程度，不是收益。</p></div>
+      </section>
+
+      <section class="screen" id="topic">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>专题</span></div>
+        <div class="anchors" id="topicAnchors"></div>
+        <div id="topicBody"></div>
+      </section>
+
+      <section class="screen" id="ex-pack">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>案例练习</span></div>
+        <div id="exPack"></div>
+      </section>
+
+      <section class="screen" id="ex-q">
+        <div class="top"><span class="fine" id="exProg"></span></div>
+        <div id="exQ"></div>
+      </section>
+
+      <section class="screen" id="ex-reveal">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>揭晓</span></div>
+        <div id="exReveal"></div>
+        <button class="btn primary wide" onclick="go('ex-feedback')">看我的判断反馈</button>
+      </section>
+
+      <section class="screen" id="ex-feedback">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>反馈</span></div>
+        <div id="exFb"></div>
+        <button class="btn primary wide" onclick="go('topic',{focus:'path'})">回到专题，看这条路径</button>
+      </section>
+
+      <section class="screen" id="calc">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>计算工具</span></div>
+        <h1 class="h1">这一单，扣完还剩多少？</h1>
+        <p class="sub">带【实测】的是按官方规则或企业披露填入的数据，可点开来源。带【你填写】的是你的数字。结果是口径测算，不是收入承诺。</p>
+        <div class="card">
+          <div class="field"><label class="flabel">这一单的报价（元）<span class="tag user">你填写</span></label><input type="number" id="inP" inputmode="decimal" placeholder="例如 300"></div>
+          <div class="field"><label class="flabel">交付要花多少小时<span class="tag user">你填写</span></label><input type="number" id="inHd" inputmode="decimal" placeholder="例如 6"></div>
+          <div class="field"><label class="flabel">沟通、确认需求、返工要花多少小时<span class="tag user">你填写</span></label><input type="number" id="inHc" inputmode="decimal" placeholder="没经验可以先留空"></div>
+          <div class="field"><label class="flabel">通过什么渠道接单</label><select id="inCh" onchange="fillChannel();runCalc()"></select><div id="chInfo"></div></div>
+          <div class="field" id="feeField" style="display:none"><label class="flabel">这一单的平台服务费率（%）<span class="tag user">你填写</span></label><input type="number" id="inFeePct" inputmode="decimal" oninput="runCalc()" placeholder="可以留空"><div class="fine" id="feeHint"></div></div>
+          <div class="field"><label class="flabel">为接到这一单，找客户和报价一共花了多少小时<span class="tag user">你填写</span></label><input type="number" id="inHm" inputmode="decimal" placeholder="可以留空"></div>
+          <div class="field"><label class="flabel">获客现金成本，分摊到这一单（元）<span class="tag user">你填写</span></label><input type="number" id="inCm" inputmode="decimal" placeholder="推广、会员、样品；没有就填 0"></div>
+          <div class="field"><label class="flabel">软件和设备成本，分摊到这一单（元）<span class="tag user">你填写</span></label><input type="number" id="inCs" inputmode="decimal" placeholder="没有就填 0"></div>
+          <details><summary>可选：和别的事比一比</summary><div class="field"><label class="flabel">这些时间做别的事，每小时最多挣多少（元）<span class="tag user">你填写</span></label><input type="number" id="inOpp" inputmode="decimal" placeholder="可以留空"></div></details>
+        </div>
+        <button class="btn primary wide" onclick="runCalc()">计算</button>
+        <label class="check"><input type="checkbox" id="inRange" onchange="S.calcRange=this.checked;runCalc()"> 缺的项用假设区间估算</label>
+        <div id="calcOut"></div>
+      </section>
+
+      <section class="screen" id="decision">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>做判断</span></div>
+        <h1 class="h1">你的判断是什么？</h1>
+        <p class="sub">四选一。没有标准答案，重要的是理由，以及什么新证据会让你改变判断。</p>
+        <div id="decList"></div>
+        <div class="card">
+          <div class="field"><label class="flabel">理由 <span class="fine">必填</span></label><textarea id="decReason" oninput="S.dec.reason=this.value" placeholder="我依据了哪些信息、案例或模型"></textarea></div>
+          <div class="field"><label class="flabel">什么新证据会让你改变判断 <span class="fine">必填</span></label><textarea id="decChange" oninput="S.dec.change=this.value" placeholder="例如：两周内问过 10 个人，没有一个人愿意先付定金，就放弃"></textarea></div>
+        </div>
+        <button class="btn primary wide" onclick="saveDecision()">保存判断，生成实验计划</button>
+      </section>
+
+      <section class="screen" id="plan">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>实验计划</span></div>
+        <h1 class="h1">一份 4 周内能做完的小实验</h1>
+        <p class="sub">已按专题模板预填，每一项都可以改。预算上限由你自己定，页面不给建议金额。</p>
+        <div class="card" id="planForm"></div>
+        <button class="btn primary wide" onclick="savePlan()">保存</button>
+      </section>
+
+      <section class="screen" id="saved">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>已保存</span></div>
+        <div id="savedBody"></div>
+      </section>
+
+      <section class="screen" id="experiments">
+        <div class="top"><span>我的实验</span></div>
+        <h1 class="h1">我的实验</h1>
+        <p class="sub">保存在本机。到期没填结果的记录不计入任何成功率。</p>
+        <div id="expList"></div>
+        <button class="btn wide" onclick="startFlow()">新建一个判断</button>
+      </section>
+
+      <section class="screen" id="update">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>更新判断</span></div>
+        <h1 class="h1">到期了，实际发生了什么？</h1>
+        <p class="sub">没做也可以，选“没做”并写原因。没做完的记录会单独列出，不算成功也不算失败。</p>
+        <div id="updateBody"></div>
+        <button class="btn primary wide" onclick="saveUpdate()">保存并更新判断</button>
+      </section>
+
+      <section class="screen" id="browse">
+        <div class="top"><span>浏览</span></div>
+        <h1 class="h1">按人物、行业、条件、模型浏览</h1>
+        <div class="seg" id="browseTabs"></div>
+        <div id="browseBody" style="margin-top:12px"></div>
+      </section>
+
+      <section class="screen" id="about">
+        <div class="top"><button class="back" onclick="back()">‹</button><span>关于本站</span></div>
+        <h1 class="h1">证据标准、更正与商业关联</h1>
+        <div id="aboutBody"></div>
+      </section>
+
+    </div>
+    <div class="ctabar" id="ctaBar"><button class="btn primary wide" onclick="go('decision')">做判断：继续、缩小尝试、补充信息还是放弃</button></div>
+    <nav class="tabbar">
+      <button data-tab="home">问</button>
+      <button data-tab="topic">专题</button>
+      <button data-tab="browse">浏览</button>
+      <button data-tab="experiments">我的实验</button>
+    </nav>
+    <div class="mask" id="mask" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+/* ---------- 基础 ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=n=>Math.round(n).toLocaleString('zh-CN');
+const fmt1=n=>Number(n).toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const S={c:{hours:null,loss:null,skill:null,wait:null,channel:null},skipped:false,ex:null,dec:null,plan:null,list:[],cur:null,caseId:null,calcRange:false};
+const stack=[];
+const OPTS={
+  hours:[{v:1,t:'1 小时以内'},{v:2,t:'4–10 小时'},{v:3,t:'11–20 小时'}],
+  loss:[{v:0,t:'不想亏钱'},{v:500,t:'500 元以内'},{v:3000,t:'3000 元以内'},{v:10000,t:'1 万元以上'}],
+  skill:['剪辑','设计','写作','翻译','编程','表格文档','其他'],
+  wait:[{v:0.5,t:'2 周内'},{v:1,t:'1 个月内'},{v:3,t:'3 个月内'},{v:99,t:'不限'}],
+  channel:['有熟人或老客户','有社交账号','都没有']
+};
+const DEC=[
+  {k:'继续',d:'按原计划投入。约束满足，成本数据齐全，实验通过。'},
+  {k:'缩小尝试',d:'用更小的预算或更短的周期先验证。约束基本满足，但有关键数据缺失或风险偏高。'},
+  {k:'补充信息',d:'暂不投入，先补信息。必要成本或结算周期还不知道。'},
+  {k:'放弃',d:'不做。超出可承受的损失、时间或身份限制，或者已经触发退出条件。'}
+];
+const PROMPTS=[
+  {t:'你会怎么做？',h:'写下你的决定和理由。'},
+  {t:'最大的成本和风险是什么？',h:'现金、时间、最可能出问题的地方。'},
+  {t:'当时还有哪些替代方案？',h:'真实存在的其他选择，各自要付出什么。'},
+  {t:'什么情况下你会改变决定？',h:'写一个能观察到的指标和阈值。'}
+];
+function tag(n){const m={fact:'fact',user:'user',assump:'assump',self:'self',editor:'editor',hypo:'hypo'};const t={fact:'实测',user:'你填写',assump:'假设',self:'当事人自述',editor:'本站分析',hypo:'待验证'};return n?`<span class="tag ${m[n]}">${t[n]}</span>`:''}
+function src(id){if(!id)return'';const s=DATA.sources[id];if(!s)return`<span class="src pend">${id} 未登记</span>`;const c=s.status==='已核验'?'ok':(s.status==='已失效'?'dead':'pend');return`<button class="src ${c}" onclick="showSource('${id}')">${id}${s.status!=='已核验'?' · '+s.status:''}</button>`}
+function list(a){return`<ul>${(a||[]).map(x=>`<li>${typeof x==='string'?x:x.t+tag(x.n)+(x.src?src(x.src):'')}</li>`).join('')}</ul>`}
+function num(id){const v=$('#'+id).value.trim();return v===''?null:Number(v)}
+function toast(m){const f=$('#flash');f.textContent=m;f.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>f.classList.remove('on'),1800)}
+function days(n){const d=new Date(Date.now()+n*864e5);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+
+/* ---------- 导航 ---------- */
+function show(id,opt={}){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  $('#app').scrollTop=0;
+  $('#ctaBar').classList.toggle('on',id==='topic');
+  const f=id==='topic'?opt.focus:null;
+  if(id==='constraints')renderSegs();
+  if(id==='compare')renderCompare(opt.preset);
+  if(id==='topic')renderTopic(f);
+  if(id==='ex-pack'){
+    if(opt.caseId)S.caseId=opt.caseId;
+    startExercise();
+    if(opt.preset==='skip'){$('#skipBox').innerHTML=skipConfirm();$('#skipBox').scrollIntoView({block:'center'})}
+  }
+  if(id==='ex-q')renderQ();
+  if(id==='ex-reveal')renderReveal();
+  if(id==='ex-feedback')renderFeedback();
+  if(id==='calc')initCalc(opt.preset);
+  if(id==='decision')renderDecision();
+  if(id==='plan')renderPlan();
+  if(id==='experiments')renderExperiments();
+  if(id==='update'){seed();if(S.cur==null||!S.list[S.cur])S.cur=0;renderUpdate();}
+  if(id==='browse')renderBrowse(opt.tab);
+  if(id==='about')renderAbout();
+  syncTab(id);
+  if(opt.focus&&id!=='topic'){setTimeout(()=>{const e=$('#focus-'+opt.focus);if(e){e.classList.add('highlight');e.scrollIntoView({block:'center'})}},60)}
+}
+function go(id,opt={}){const cur=$('.screen.active');if(cur)stack.push(cur.id);show(id,opt)}
+function back(){const p=stack.pop()||'home';show(p)}
+function jump(anchor){const e=$('#'+anchor);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function syncTab(id){const map={home:'home',topic:'topic',browse:'browse',experiments:'experiments',update:'experiments',saved:'experiments',plan:'experiments'};$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===map[id]))}
+function startFlow(){stack.length=0;go('constraints')}
+$$('.dev button').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.preset;
+  S.skipped=false;
+  if(p==='normal')S.c={hours:2,loss:3000,skill:'剪辑',wait:1,channel:'有社交账号'};
+  if(p==='nomatch')S.c={hours:1,loss:0,skill:null,wait:null,channel:'都没有'};
+  if(p==='empty')S.c={hours:null,loss:null,skill:null,wait:null,channel:null};
+  stack.length=0;show(b.dataset.go,{focus:b.dataset.focus,preset:p});
+});
+$$('.tabbar button').forEach(b=>b.onclick=()=>{stack.length=0;show(b.dataset.tab)});
+
+/* ---------- 资源约束 ---------- */
+function renderSegs(){
+  for(const k of['hours','loss','wait']){const el=$(`.seg[data-key=${k}]`);el.innerHTML=OPTS[k].map(o=>`<button class="${S.c[k]===o.v?'on':''}" onclick="S.c.${k}=${o.v};S.skipped=false;renderSegs()">${o.t}</button>`).join('')}
+  for(const k of['skill','channel']){const el=$(`.seg[data-key=${k}]`);el.innerHTML=OPTS[k].map(o=>`<button class="${S.c[k]===o?'on':''}" onclick="S.c.${k}='${o}';S.skipped=false;renderSegs()">${o}</button>`).join('')}
+}
+
+/* ---------- 路径比较 ---------- */
+function matchPath(p,c){
+  const m=[],u=[],g=[];
+  for(const r of p.rules||[]){if(r.test(c))m.push(r.ok);else u.push(r.fail)}
+  for(const r of p.gaps||[]){if(r.test(c))g.push(r.text)}
+  return{m,u,g,ok:u.length===0};
+}
+function miniUnknown(p){return`<div class="alert info"><b>专题制作中：信息不足</b><div class="two" style="margin-top:8px"><div class="box know"><b>已知</b><ul>${p.known.map(x=>`<li>${x}</li>`).join('')||'<li>暂无</li>'}</ul></div><div class="box unknown"><b>还不知道</b><ul>${p.unknown.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><p>在这些信息补齐之前，不显示净收益、回本期和成功率。</p></div>`}
+function renderCompare(preset){
+  const c=S.c,el=$('#compareList');
+  if(S.skipped||c.hours==null){
+    el.innerHTML=`<div class="alert info"><b>你没有填写条件，下面按默认顺序列出全部路径。</b><p>哪些路径适合你，目前是<b>信息不足</b>。花 30 秒填一下条件，可以得到匹配结果。</p></div><button class="btn" onclick="go('constraints')">去填条件</button>`+DATA.paths.map(p=>compareCard(p,null)).join('');
+    return;
+  }
+  const res=DATA.paths.map(p=>({p,r:matchPath(p,c)})).sort((a,b)=>Number(b.r.ok)-Number(a.r.ok));
+  const ok=res.filter(x=>x.r.ok);
+  if(!ok.length){
+    const why=Object.entries(DATA.whyNot).filter(([k,v])=>v.test(c)).map(([k,v])=>`<li>${v.text}</li>`).join('');
+    el.innerHTML=`<div class="alert warn" id="focus-nomatch"><b>没有符合你全部条件的路径</b><p>排除所有路径的条件：</p><ul>${why}</ul></div><p class="sub">这里不会推荐超出你条件的路径。可以放宽其中一条，或者等制作中的专题完成。</p><button class="btn primary wide" onclick="go('constraints')">回去放宽某一条</button><div style="height:10px"></div><button class="btn wide" onclick="go('about',{focus:'notify'})">有新专题时通知我</button>`;
+    return;
+  }
+  el.innerHTML=`<p class="sub">符合你条件的 ${ok.length} 条排在前面。排序依据是匹配程度，不是收益。</p>`+res.map(x=>compareCard(x.p,x.r)).join('');
+}
+function compareCard(p,r){
+  const li=(a,mark)=>`<ul>${a.map(t=>`<li>${mark} ${t}</li>`).join('')}</ul>`;
+  let body;
+  if(!r){body=`<p class="fine">未填条件，无法判断是否匹配。</p>`}
+  else{body=`<h4>匹配</h4>${li(r.m,'✓')}${r.u.length?`<h4>不匹配</h4>${li(r.u,'✗')}`:''}${r.g.length?`<h4>前置缺口</h4>${li(r.g,'•')}`:''}`}
+  const act=p.status==='可用'
+    ?`<button class="btn primary wide" onclick="go('topic')">进入${p.code}</button>`
+    :miniUnknown(p)+`<button class="btn wide" onclick="go('about',{focus:'notify'})">有进展时通知我</button>`;
+  return`<div class="card"><div class="meta"><span class="chip">${p.code}</span><span class="chip">证据完整度：${p.completeness}</span>${r&&!r.ok?'<span class="chip warn">不完全匹配</span>':''}${p.status!=='可用'?'<span class="chip">制作中</span>':''}</div><h3>${p.name}</h3><p>${p.oneLine}</p>${body}<h4>主要失败条件</h4><ul>${p.failure.slice(0,2).map(f=>`<li>${f.t}${tag(f.n)}${f.src?src(f.src):''}</li>`).join('')}</ul><dl class="kv"><dt>小实验预算</dt><dd>${p.experiment.budget}</dd><dt>观察时间</dt><dd>${p.experiment.window}</dd></dl>${act}</div>`;
+}
+
+/* ---------- 专题页 ---------- */
+function chips(p){return`<span class="chip">${p.code}</span><span class="chip">更新 ${DATA.meta.updated}</span><span class="chip">复核 ${DATA.meta.reviewed}</span><span class="chip">证据完整度：${p.completeness}</span><span class="chip ${p.commercial==='未填写'?'warn':''}">商业关联：${p.commercial}</span>`}
+function rows(a){return a.map(r=>`<div class="result"><span>${r.k}</span><span class="v">${r.v}${tag(r.n)}${r.src?src(r.src):''}</span></div>`).join('')}
+function renderTopic(focus){
+  const p=DATA.paths[0];
+  $('#topicAnchors').innerHTML=['path','exp','case','model','tool','src'].map(a=>`<a href="#" onclick="jump('sec-${a}');return false">${{path:'路径卡',exp:'小实验',case:'案例',model:'模型',tool:'工具',src:'来源'}[a]}</a>`).join('');
+  const e=p.experiment;
+  $('#topicBody').innerHTML=`
+  <div class="card" id="sec-sum"><div class="meta">${chips(p)}</div><h3>${p.name}</h3><p>${p.oneLine}</p><dl class="kv"><dt>适合</dt><dd>${p.fit}</dd><dt>不适合</dt><dd>${p.notFit}</dd></dl></div>
+  <div class="card" id="sec-path">
+    <h3>路径卡</h3>
+    <dl class="kv"><dt>谁付款</dt><dd>${p.who}${tag('editor')}</dd><dt>为什么付款</dt><dd>${p.why}${tag('editor')}</dd><dt>交付什么</dt><dd>${p.deliverable}${tag('editor')}</dd><dt>怎么找到客户</dt><dd>${list(p.acq)}</dd><dt>前置条件</dt><dd>${list(p.prereq.map(x=>({t:x,n:'editor'})))}</dd></dl>
+    <h4>成本</h4>${rows(p.costs)}
+    ${p.overdue?`<div class="alert over" id="focus-overdue"><b>数据复核已逾期</b><p>${p.overdue.t}</p><button class="btn sm" onclick="showSource('${p.overdue.src}')">查看来源</button></div>`:''}
+    <h4>时间</h4>${rows(p.time)}
+    <h4>四个口径</h4>${rows(p.metrics)}
+    ${p.conflict?`<div class="alert info" id="focus-conflict"><b>证据冲突：两个来源的数字不一致</b>${p.conflict.items.map(i=>`<div class="result"><span>${i.from}</span><b>${i.v}</b></div>`).join('')}<p>${p.conflict.note} 两个数字并列展示，不取平均。</p></div>`:''}
+    <div class="alert warn" id="focus-missing"><b>信息不足</b><div class="two" style="margin-top:8px"><div class="box know"><b>已知</b><ul>${p.known.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="box unknown"><b>还不知道</b><ul>${p.unknown.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><p>${p.unknownImpact}</p></div>
+    <h4>主要失败条件</h4>${list(p.failure)}
+    <h4>退出条件</h4>${list(p.exit)}
+    <h4>适用边界</h4><p>${p.boundaries}</p>
+  </div>
+  <div class="card" id="sec-exp"><h3>小实验：验证有没有人愿意付钱 ${tag('editor')}</h3>
+    <dl class="kv"><dt>假设</dt><dd>${e.hypothesis}</dd><dt>目标对象</dt><dd>${e.target}</dd><dt>行动</dt><dd>${e.action}</dd><dt>预算上限</dt><dd>${e.budget}</dd><dt>观察时间</dt><dd>${e.window}</dd><dt>成功条件</dt><dd>${e.success}</dd><dt>停止条件</dt><dd>${e.stop}</dd></dl>
+    <h4>结果怎么改变下一步</h4><ul><li><b>成功：</b>${e.next.success}</li><li><b>部分：</b>${e.next.partial}</li><li><b>停止：</b>${e.next.stop}</li></ul>
+    <button class="btn primary wide" onclick="go('plan')">用它生成我的实验计划</button>
+  </div>
+  <h3 class="sec" id="sec-case">案例</h3>${DATA.cases.map(caseCard).join('')}
+  <h3 class="sec" id="sec-model">模型</h3>${DATA.models.map(modelCard).join('')}
+  <div class="card" id="sec-tool"><h3>工具：接单测算</h3><p><b>回答：</b>${p.tool.answers}</p><p><b>回答不了：</b>${p.tool.cannot}</p><button class="btn primary wide" onclick="go('calc')">打开计算器</button></div>
+  <div class="card" id="sec-src"><h3>来源、适用边界与更新</h3><p class="fine">点编号看来源记录和原文摘录。转载同一材料的链接不计为独立来源。</p><ul id="focus-dead">${DATA.topicSources.map(i=>{const s=DATA.sources[i];return`<li>${s.short} ${src(i)}<div class="srcline">${s.type} · ${s.org} · ${s.date}${s.status==='已失效'?` · <span class="warn-text">原链接已失效，摘录于 ${s.checked} 核验</span>`:''}</div></li>`}).join('')}</ul><p class="fine">更新 ${DATA.meta.updated} · 最后复核 ${DATA.meta.reviewed} · <a href="#" onclick="go('about');return false">变更记录</a></p></div>`;
+  if(focus){setTimeout(()=>{const el=$('#focus-'+focus)||$('#sec-'+focus);if(el){el.classList.add('highlight');el.scrollIntoView({block:'center'})}},60)}
+}
+
+/* ---------- 案例 ---------- */
+function caseCard(k){
+  return`<div class="card" id="case-${k.id}"><div class="meta"><span class="chip">${k.sampleType}</span><span class="chip">${k.period}</span><span class="chip">独立来源 ${k.independent}</span><span class="chip">自述占比 ${k.selfShare}</span></div>
+  <h3>${k.title}</h3><p><b>失败的定义：</b>${k.failureDef}</p>
+  <button class="btn primary wide" onclick="go('ex-pack',{caseId:'${k.id}'})">先看当时信息，记录我的判断</button>
+  <details><summary>揭晓：行动、结果与归因</summary><h4>行动</h4>${list(k.actions)}<h4>结果</h4>${list(k.outcome)}<h4>后续修正</h4>${list(k.corrections)}<h4>归因（可多选）</h4><ul>${k.attribution.map(a=>`<li><b>${a.cat}</b>（置信度${a.conf}）：${a.note}</li>`).join('')}</ul></details>
+  <details><summary>竞争解释与缺失证据</summary><h4>竞争解释</h4>${list(k.competing)}<h4>缺失证据</h4>${list(k.missing)}<p class="fine">缺失证据找到后可能改变归因。</p></details>
+  <details><summary>样本说明：怎么选的，漏了谁</summary><p>${k.sampleHow}</p><p><b>遗漏：</b>${k.sampleOmitted}</p><p><b>不能外推：</b>${k.cannot}</p></details>
+  <details><summary>关联模型</summary><ul>${k.models.map(m=>`<li>${m.t}${tag(m.basis==='本人使用'?'self':'editor')}</li>`).join('')}</ul><p class="fine">“本站分析”表示是编辑事后用模型解释，不代表当事人当时这样想。</p></details>
+  <details><summary>来源</summary><ul>${k.sources.map(i=>`<li>${DATA.sources[i].short} ${src(i)}</li>`).join('')}</ul></details></div>`;
+}
+function modelCard(m){
+  const li=a=>`<ul>${(a||[]).map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return`<div class="card" id="model-${m.id}"><div class="meta"><span class="chip">${m.across?'有跨事件使用证据':'不称“常用”：使用证据不足'}</span></div>
+  <h3>${m.name}</h3><p><b>要解决的问题：</b>${m.problem}</p>
+  <dl class="kv"><dt>所需信息</dt><dd>${li(m.required)}</dd><dt>操作步骤</dt><dd><ol>${(m.steps||[]).map(x=>`<li>${x}</li>`).join('')}</ol></dd><dt>输出</dt><dd>${m.output}</dd><dt>适用条件</dt><dd>${li(m.applies)}</dd><dt>失效情境</dt><dd>${li(m.fails)}</dd><dt>反例</dt><dd>${li(m.counter)}</dd><dt>替代模型</dt><dd>${li(m.alternatives)}</dd></dl>
+  <h4>来源层级</h4><ul><li>本人阐述过：${m.origin.yes?'是':'否'}。${m.origin.note}${m.origin.src?src(m.origin.src):''}</li><li>存在实际使用记录：${m.use.yes?'是':'否'}。${m.use.note}</li><li>编辑用于分析：${m.editorApplied?'是':'否'}${tag('editor')} <span class="fine">本站用此模型分析案例，不代表当事人当时这样想。</span></li></ul>
+  <h4>有效性证据</h4><ul>${(m.effect||[]).map(e=>`<li>${e.t}${tag(e.n)}${e.src?src(e.src):''}</li>`).join('')}</ul>
+  <h4>关联案例</h4><ul>${(m.cases||[]).map(c=>`<li>${c.t}${tag(c.basis==='本人使用'?'self':'editor')}</li>`).join('')}</ul>
+  <h4>练习</h4><p>${m.exercise}</p></div>`;
+}
+function startExercise(){
+  const id=DATA.cases.some(k=>k.id===S.caseId)?S.caseId:DATA.cases[0].id;
+  S.caseId=id;S.ex={a:['','','',''],step:0,skip:false};
+  const k=DATA.cases.find(x=>x.id===id);
+  $('#exPack').innerHTML=`<h1 class="h1">案例练习</h1><p class="sub">下面是这个决定做出之前已经存在的信息。人物姓名和结局先不告诉你。</p>
+  <div class="card"><h3>${k.packTitle}</h3>${k.pack.map((x,i)=>`<p><b>${x.date}</b>　${x.t}${tag(x.n)}${x.src?src(x.src):''}</p>`).join('')}</div>
+  <div class="card"><h3>记下来再揭晓</h3><p>你会回答四个问题，写完才能看揭晓。评分看你怎么用信息，不看有没有猜中结局。</p></div>
+  <button class="btn primary wide" onclick="go('ex-q')">开始记录判断</button>
+  <div style="height:10px"></div><div id="skipBox"><button class="btn wide" onclick="$('#skipBox').innerHTML=skipConfirm()">跳过记录，直接看揭晓</button></div>`;
+}
+function skipReveal(){S.ex.skip=true;go('ex-reveal')}
+function skipConfirm(){return`<div class="alert warn"><b>确定跳过？</b><p>跳过后本次不计分，也不会保存你的判断。</p><button class="btn sm" onclick="skipReveal()">确认跳过</button> <button class="btn sm" onclick="$('#skipBox').innerHTML=skipBtn()">返回记录</button></div>`}
+function skipBtn(){return`<button class="btn wide" onclick="$('#skipBox').innerHTML=skipConfirm()">跳过记录，直接看揭晓</button>`}
+function renderQ(){
+  const st=S.ex.step,a=S.ex.a;
+  $('#exProg').textContent=`${st+1} / 4`;
+  $('#exQ').innerHTML=`<h1 class="h1">${PROMPTS[st].t}</h1><p class="sub">${PROMPTS[st].h}</p>
+  <div class="card"><textarea style="min-height:150px" oninput="S.ex.a[${st}]=this.value">${a[st]}</textarea></div>
+  <div class="two">${st>0?'<button class="btn" onclick="S.ex.step--;renderQ()">上一步</button>':'<span></span>'}${st<3?'<button class="btn primary" onclick="S.ex.step++;renderQ()">下一步</button>':'<button class="btn primary" onclick="tryReveal()">保存并揭晓</button>'}</div>
+  <div id="emptyBox" style="margin-top:10px"></div>`;
+  $('#app').scrollTop=0;
+}
+function tryReveal(){
+  const n=S.ex.a.filter(x=>!x.trim()).length;
+  if(n===0){go('ex-reveal');return}
+  $('#emptyBox').innerHTML=`<div class="alert over"><b>还有 ${n} 项没写。</b><p>留空也可以揭晓，但没写的项不得分。</p><button class="btn sm" onclick="go('ex-reveal')">仍然揭晓</button> <button class="btn sm" onclick="$('#emptyBox').innerHTML=''">回去写</button></div>`;
+}
+function renderReveal(){
+  const k=DATA.cases.find(x=>x.id===S.caseId);
+  $('#exReveal').innerHTML=`<h1 class="h1">揭晓</h1>${S.ex.skip?'<div class="alert warn"><b>你跳过了记录，本次不计分。</b></div>':''}
+  <div class="card"><h3>${k.title}</h3><p><b>失败的定义：</b>${k.failureDef}</p></div>
+  <div class="card"><h3>当时他做了什么</h3>${list(k.actions)}</div>
+  <div class="card"><h3>结果</h3>${list(k.outcome)}<h4>后续修正</h4>${list(k.corrections)}</div>
+  <div class="card"><h3>为什么会这样：归因与竞争解释</h3><ul>${k.attribution.map(a=>`<li><b>${a.cat}</b>（置信度${a.conf}）：${a.note}</li>`).join('')}</ul><h4>竞争解释</h4>${list(k.competing)}<h4>缺失证据</h4>${list(k.missing)}</div>
+  <div class="card"><h3>不能直接套到自己身上</h3><p>${k.cannot}</p></div>`;
+}
+function renderFeedback(){
+  const a=S.ex.a,fb=$('#exFb');
+  if(S.ex.skip){fb.innerHTML=`<h1 class="h1">反馈</h1><div class="alert warn"><b>本次没有记录，不评分。</b><p>写判断的那几分钟，是练习起作用的地方。</p></div>`;return}
+  const sc=[scInfo(a[0]),scRisk(a[1]),scAlt(a[2]),scChange(a[3])];
+  const names=['信息使用','成本与风险识别','替代方案','调整条件'];
+  const tip=['引用了信息包里的关键信息，并指出还缺什么信息','说出主要现金成本、时间成本和最可能的风险','列出可行替代方案并做了比较','写出能观察的指标和阈值'];
+  const total=sc.reduce((x,y)=>x+y,0);
+  fb.innerHTML=`<h1 class="h1">你的判断反馈</h1><p class="sub">原型演示：按字数和关键词粗略给分。正式版的评分依据见专题页。</p>
+  <div class="card"><h3>${total} / 12</h3><p class="sub" style="margin:0">得分高低不取决于有没有猜中结局。</p></div>
+  ${names.map((n,i)=>`<div class="card"><div class="result"><b>${n}</b><b>${sc[i]} / 3</b></div><p class="fine">3 分的回答：${tip[i]}</p></div>`).join('')}
+  <div class="card"><h3>和当时的人比</h3><p>对照揭晓内容看看：哪些信息他用到了而你没有，哪些风险你看到了而他没有。</p></div>`;
+}
+function scInfo(s){s=s.trim();return s?(s.length>=40?2:1):0}
+function scRisk(s){s=s.trim();if(!s)return 0;return /(钱|成本|时间|风险|亏|现金流|回款|拖欠)/.test(s)?(s.length>=30?3:2):1}
+function scAlt(s){s=s.trim();if(!s)return 0;return (s.match(/或者|还是|也可以|另外|其次|、|，/g)||[]).length>=2?3:2}
+function scChange(s){s=s.trim();if(!s)return 0;return (/\d/.test(s)&&/(如果|当|超过|低于|不到|没有|直到)/.test(s))?3:1}
+$('#exQ')&&document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* ---------- 计算器 ---------- */
+function initCalc(preset){
+  const sel=$('#inCh');
+  if(!sel.options.length)sel.innerHTML=DATA.fees.map(f=>`<option value="${f.id}">${f.label}</option>`).join('');
+  if(preset==='full'){
+    const d=DATA.demoFull;
+    $('#inP').value=d.P;$('#inHd').value=d.hd;$('#inHc').value=d.hc;$('#inHm').value=d.hm;$('#inCm').value=d.cm;$('#inCs').value=d.cs;$('#inOpp').value=d.opp;
+    sel.value=d.ch;$('#inFeePct').value=d.feePct;S.calcRange=false;$('#inRange').checked=false;
+  }
+  if(preset==='missing'){
+    const d=DATA.demoMissing;
+    $('#inP').value=d.P;$('#inHd').value=d.hd;$('#inHc').value='';$('#inHm').value='';$('#inCm').value='';$('#inCs').value=d.cs;$('#inOpp').value='';
+    sel.value=d.ch;$('#inFeePct').value=d.feePct;
+  }
+  fillChannel();runCalc();
+}
+function channel(){return DATA.fees.find(f=>f.id===$('#inCh').value)}
+function fillChannel(){
+  const ch=channel();
+  const needRate=ch.rate==null;
+  $('#feeField').style.display=needRate?'block':'none';
+  if(!needRate)$('#inFeePct').value='';
+  $('#feeHint').textContent=needRate?(ch.rateHint||''):'';
+  $('#chInfo').innerHTML=`<p class="fine">${ch.feeNote}${ch.src?src(ch.src):''}<br>${ch.settle}${ch.settleNature?tag(ch.settleNature):''}</p><p class="fine">${ch.taxNote}</p>`;
+}
+function vatDirect(P){const t=DATA.tax.vat;const net=P/(1+t.rate);return net<=t.threshold?0:net*t.rate}
+function laborDirect(I){const t=DATA.tax.labor;const base=I<=t.threshold?I-t.flat:I*(1-t.rate);if(base<=0)return 0;for(const b of t.brackets){if(base<=b.upTo)return base*b.rate-b.deduct}return 0}
+function laborPlatform(I){const t=DATA.tax.platform;const base=I*(1-t.rate)-t.deduction;return base<=0?0:base*t.taxRate}
+function runCalc(){
+  const P=num('inP'),out=$('#calcOut'),ch=channel(),t=DATA.tax;
+  $$('.highlight').forEach(e=>e.classList.remove('highlight'));
+  if(P==null||P<=0){out.innerHTML=`<div class="alert warn"><b>计算条件缺失</b><p>还没有填报价。没有报价，哪一项都算不了。</p></div>`;return}
+  const fp=num('inFeePct');
+  const feeRate=ch.rate!=null?ch.rate:(fp!=null&&fp>=0?fp/100:null);
+  const fee=feeRate!=null?P*feeRate:null;
+  const taxKnown=ch.mode!=='overseas';
+  const vat=taxKnown?(ch.mode==='platform'?0:vatDirect(P)):null;
+  const lt=taxKnown?(ch.mode==='platform'?laborPlatform(P):laborDirect(P)):null;
+  const sure=[{k:'收入（流水口径）',v:fmt(P)+' 元',n:'user'}];
+  if(fee>0)sure.push({k:'平台服务费（'+(ch.rate!=null?ch.ratePct:fmt1(fp)+'%')+'）',v:'− '+fmt(fee)+' 元',n:ch.rate!=null?'fact':'user',src:ch.src});
+  if(vat!=null)sure.push({k:'增值税'+(ch.mode==='platform'?'（平台代办，月销售额 10 万元以下免征）':(vat>0?'（1%）':'（未超按次起征点）')),v:'− '+fmt(vat)+' 元',n:'fact',src:ch.mode==='platform'?'S-T06':t.vat.src});
+  if(lt!=null)sure.push({k:'个人所得税预扣（'+(ch.mode==='platform'?'累计预扣法，只算单月':'预扣口径')+'）',v:'− '+fmt(lt)+' 元',n:'fact',src:ch.mode==='platform'?t.platform.src:t.labor.src});
+  const feesKnown=fee!=null&&vat!=null&&lt!=null;
+  const afterFee=feesKnown?P-fee-vat-lt:null;
+  let known=`<div class="card"><h3>现在能确定的</h3>${rows(sure)}`;
+  if(feesKnown)known+=`<div class="result"><b>扣费后、成本前</b><b>${fmt(afterFee)} 元</b></div>`;
+  known+=`<p class="fine">${ch.mode==='direct'?t.labor.note:''}${ch.mode==='platform'?t.platform.note:''}${vat>0?'增值税按含税报价换算为不含税销售额后乘 1%。':''}附加税费没有计入。</p><h4>钱什么时候到账</h4><p>${ch.settle}${ch.settleNature?tag(ch.settleNature):''}</p></div>`;
+  const hd=num('inHd'),hc=num('inHc'),hm=num('inHm'),cm=num('inCm'),cs=num('inCs'),opp=num('inOpp');
+  const miss=[];
+  if(fee==null)miss.push('平台服务费率');
+  if(!taxKnown)miss.push('这个渠道的税费规则');
+  if(hd==null)miss.push('交付小时');
+  if(hc==null)miss.push('沟通与返工小时');
+  if(hm==null)miss.push('获客小时');
+  if(cm==null)miss.push('获客现金成本');
+  if(cs==null)miss.push('软件设备成本');
+  const cashOk=feesKnown&&cm!=null&&cs!=null,hourOk=hd!=null&&hc!=null&&hm!=null;
+  const net=cashOk?afterFee-cm-cs:null,hours=hourOk?hd+hc+hm:null,show=x=>x!=null?x:'暂不显示';
+  const unk=[];
+  if(miss.length)unk.push(`<div class="alert info" id="focus-calcmissing"><b>计算条件缺失</b><p>还缺：${miss.join('、')}。</p><p>在这些补齐之前，不显示净收益和有效时薪。</p></div>`);
+  unk.push(`<div class="result"><span>净收益（利润口径）</span><b>${show(net!=null?fmt(net)+' 元':null)}</b></div>`);
+  unk.push(`<div class="result"><span>全部投入小时</span><b>${show(hours!=null?fmt1(hours)+' 小时':null)}</b></div>`);
+  unk.push(`<div class="result"><span>有效时薪</span><b>${show(net!=null&&hours!=null?fmt1(net/hours)+' 元/小时':null)}</b></div>`);
+  if(opp!=null&&net!=null&&hours!=null)unk.push(`<div class="result"><span>和机会成本比（每小时 ${fmt(opp)} 元）</span><b>${net/hours>=opp?'不低于':'低于'}机会成本</b></div>`);
+  unk.push(`<div class="result"><span>回本期、现金回收周期</span><b>不计算</b></div><p class="fine">需要你自己的支出和回款时间，工具不做推测。</p>`);
+  let range='';
+  if(S.calcRange){
+    const A=DATA.assumptions;
+    const H=hd!=null?hd:A.hd,hcLo=A.hc[0]*H,hcHi=A.hc[1]*H;
+    const cLo=cm!=null?cm:A.cm[0],cHi=cm!=null?cm:A.cm[1];
+    const fLo=fee!=null?fee:P*(ch.rateMin||0),fHi=fee!=null?fee:P*(ch.rateMax||0);
+    const v=vat||0,l=lt||0;
+    const lo=(P-fHi-v-l-cHi)/(H+hcHi+A.hm[1]),hi=(P-fLo-v-l-cLo)/(H+hcLo+A.hm[0]);
+    range=`<div class="card"><h3>区间估算 ${tag('assump')}</h3><p class="sub">缺的项用了下面的假设。换一组假设，结果会变。</p><ul>${A.notes.map(x=>`<li>${x.t}${tag(x.n)}${x.src?src(x.src):''}</li>`).join('')}</ul><div class="result"><span>有效时薪</span><b>${fmt1(lo)} – ${fmt1(hi)} 元/小时</b></div>${!taxKnown?'<div class="alert over">这个渠道的税费没有计入，区间偏高。</div>':''}</div>`;
+  }
+  out.innerHTML=known+`<div class="card"><h3>${miss.length?'还不能确定的':'扣完成本之后'}</h3>${unk.join('')}</div>`+range+`<div class="card"><h3>这个工具回答不了什么</h3><p>${DATA.paths[0].tool.cannot}</p></div><p class="fine">规则按 ${DATA.meta.reviewed} 核验的官方页面填入，全部来源只有一人核对。测算是口径说明，不是收入承诺。</p>`;
+}
+
+/* ---------- 判断、实验计划、更新 ---------- */
+function renderDecision(){
+  if(!S.dec)S.dec={pick:null,reason:'',change:''};
+  $('#decList').innerHTML=DEC.map(d=>`<label class="choice ${S.dec.pick===d.k?'on':''}" onclick="S.dec.pick='${d.k}';renderDecision()"><b>${d.k}</b><small>${d.d}</small></label>`).join('');
+  $('#decReason').value=S.dec.reason;$('#decChange').value=S.dec.change;
+}
+function saveDecision(){
+  if(!S.dec.pick){toast('先选一个判断');return}
+  if(!S.dec.reason.trim()){toast('写一下理由');$('#decReason').focus();return}
+  if(!S.dec.change.trim()){toast('写一下什么证据会让你改变判断');$('#decChange').focus();return}
+  go('plan');
+}
+function templatePlan(){
+  const e=DATA.paths[0].experiment,skill=S.c.skill&&S.c.skill!=='其他'?S.c.skill:'你擅长的';
+  return{title:`验证有人愿意为“${skill}”付钱`,hypothesis:`${e.hypothesis}`,target:e.target,action:e.action,money:S.c.loss!=null?String(S.c.loss):'',hours:'10',start:days(0),end:days(28),success:e.success,stop:e.stop,change:S.dec?S.dec.change:''};
+}
+function renderPlan(){
+  if(!S.plan)S.plan=templatePlan();
+  const p=S.plan,f=(k,l,h)=>`<div class="field"><label class="flabel">${l}<span class="tag user">你填写</span></label><textarea style="min-height:56px" id="pl-${k}" oninput="S.plan.${k}=this.value" placeholder="${h||''}">${p[k]}</textarea></div>`;
+  const g=(k,l)=>`<div class="field"><label class="flabel">${l}<span class="tag user">你填写</span></label><input type="number" id="pl-${k}" inputmode="decimal" value="${p[k]}" oninput="S.plan.${k}=this.value"></div>`;
+  const d=(k,l)=>`<div class="field"><label class="flabel">${l}</label><input type="date" id="pl-${k}" value="${p[k]}" onchange="S.plan.${k}=this.value"></div>`;
+  $('#planForm').innerHTML=`<h3>${p.title}</h3>${f('hypothesis','假设','可以被结果推翻的一句话')}${f('target','目标对象','找谁')}${f('action','行动','具体做什么')}`
+    +`<div class="two"><div>${g('money','预算上限（元）')}</div><div>${g('hours','时间上限（小时）')}</div></div><div class="two"><div>${d('start','开始')}</div><div>${d('end','到期')}</div></div>`
+    +f('success','成功条件','能观察到的结果和数量') + f('stop','停止条件','出现什么就停') + f('change','什么会让我改变判断','');
+}
+function savePlan(){
+  const p=S.plan;
+  if(!p.hypothesis.trim()||!p.action.trim()){toast('假设和行动必填');return}
+  if(p.money===''||p.money==null){toast('填一个预算上限，由你自己定');return}
+  if(p.hours===''||p.hours==null){toast('填一个时间上限');return}
+  if(!p.success.trim()||!p.stop.trim()){toast('成功条件和停止条件都要写');return}
+  const item={...p,status:'进行中',created:days(0),due:p.end,result:'',reason:'',after:null};
+  S.list.unshift(item);S.cur=0;S.plan=null;S.dec=null;
+  $('#savedBody').innerHTML=`<div class="card"><h3>已保存</h3><p>到期日 ${item.due}。到时会提醒你回来记录实际发生了什么。</p><dl class="kv"><dt>预算上限</dt><dd>${item.money} 元 / ${item.hours} 小时</dd><dt>成功条件</dt><dd>${item.success}</dd><dt>停止条件</dt><dd>${item.stop}</dd><dt>改变条件</dt><dd>${item.change}</dd></dl></div><button class="btn primary wide" onclick="go('experiments')">查看我的实验</button>`;
+  show('saved');toast('已保存到本机');
+}
+function seed(){
+  if(S.list.length)return;
+  S.list.push({title:'〔示例〕验证有人愿意为“短视频剪辑”付钱',hypothesis:'小商家愿意为一条 60 秒剪辑先付定金',target:'本地 10 家餐饮店',action:'逐个发一条样片并报价',money:'300',hours:'10',start:days(-31),end:days(-3),success:'7 天内至少 1 人付定金',stop:'问过 10 家无人问价',change:'两周内问过 10 家没人愿意先付定金，就放弃',status:'记录未完成',created:days(-31),due:days(-3),result:'',reason:'',after:null});
+}
+function renderExperiments(){
+  seed();
+  const st=s=>({ '进行中':'run','记录未完成':'due','已完成':'done','已停止':'done','已放弃':'done','没做':'done'}[s]||'done');
+  $('#expList').innerHTML=S.list.map((x,i)=>`<button class="item" onclick="S.cur=${i};go('update')"><b>${x.title}</b><br><small>到期 ${x.due}</small><span class="status ${st(x.status)}">${x.status}</span></button>`).join('');
+}
+function renderUpdate(){
+  const x=S.list[S.cur];
+  if(!x){$('#updateBody').innerHTML='<div class="card"><p>没有到期或未完成的实验。</p></div>';return}
+  const R=(v,t,h)=>`<label class="choice ${x.status===v?'on':''}" onclick="S.list[S.cur].status='${v}';renderUpdate()"><b>${t}</b><small>${h}</small></label>`;
+  $('#updateBody').innerHTML=`<div class="card"><h3>${x.title}</h3><dl class="kv"><dt>假设</dt><dd>${x.hypothesis}</dd><dt>成功条件</dt><dd>${x.success}</dd><dt>停止条件</dt><dd>${x.stop}</dd><dt>改变条件</dt><dd>${x.change}</dd></dl></div>
+  <div class="card"><h3>实际情况</h3>${R('进行中','继续观察','还没到期，或者还需要一点时间')}${R('已完成','做完了，填结果','按计划做了，有结果')}${R('已放弃','放弃了','不想做了，或者条件变了')}${R('没做','没做','没开始。写一下原因，这条记录单独列出')}
+  <div class="field" style="margin-top:10px"><label class="flabel">结果或原因</label><textarea oninput="S.list[S.cur].result=this.value">${x.result}</textarea></div></div>
+  <div class="card"><h3>下一步</h3>${DEC.map(d=>`<label class="choice ${(x.after||'')===d.k?'on':''}" onclick="S.list[S.cur].after='${d.k}';renderUpdate()"><b>${d.k}</b><small>${d.d}</small></label>`).join('')}</div>`;
+}
+function saveUpdate(){
+  const x=S.list[S.cur];
+  if(!x){back();return}
+  if(x.status==='记录未完成'){toast('先选一个实际情况');return}
+  if(!x.result.trim()){toast('写一下实际发生的情况或原因');return}
+  if(!x.after){toast('选一个下一步');return}
+  go('experiments');toast('已更新');
+}
+
+/* ---------- 浏览 ---------- */
+let browseTab='person';
+function renderBrowse(tab){
+  if(tab)browseTab=tab;
+  const tabs=[['person','人物'],['industry','行业'],['cond','资源条件'],['model','模型']];
+  $('#browseTabs').innerHTML=tabs.map(t=>`<button class="${browseTab===t[0]?'on':''}" onclick="renderBrowse('${t[0]}')">${t[1]}</button>`).join('');
+  const B=DATA.browse[browseTab]||[];
+  $('#browseBody').innerHTML=B.map(x=>`<button class="item" onclick="${x.go}"><b>${x.t}</b><br><small>${x.d}</small></button>`).join('');
+}
+
+/* ---------- 关于 ---------- */
+function renderAbout(){
+  const A=DATA.about;
+  $('#aboutBody').innerHTML=`
+  <div class="card"><h3>每句话归入四类</h3><p><span class="tag fact">实测</span>有官方或企业来源的数据。${tag('self')}当事人自己说的，未经独立确认。${tag('editor')}本站的分析。${tag('hypo')}证据不足的假设，只放在“待验证”区。</p></div>
+  <div class="card"><h3>商业关联披露</h3><p class="fine">每个内容块就地标注，这里是可以查的总表。“未填写”不等于“无”。</p><ul id="focus-disclosure">${A.disclosures.map(d=>`<li><b>${d.block}</b>：${d.rel}<span class="chip ${d.rel==='未填写'?'warn':''}">${d.rel}</span><br><span class="fine">${d.note}</span></li>`).join('')}</ul></div>
+  <div class="card" id="focus-notify"><h3>有新专题时通知我</h3><p class="fine">原型说明：这里只展示通知功能的设计设想，不提供表单，也不会收集或发送任何联系方式。</p></div>
+  <div class="card"><h3>更正记录</h3><ul>${A.changelog.map(c=>`<li><b>${c.date}</b> ${c.t}</li>`).join('')}</ul><p class="fine">不悄悄修改。原文、改后内容、理由、来源和日期都公开。</p></div>
+  <div class="card"><h3>计算复算样例</h3><p class="fine">给核对人手工复算用。</p>${A.golden.map(g=>`<p><b>${g.in}</b><br>${g.out}</p>`).join('')}</div>
+  <div class="card"><h3>方法与限制</h3><p>${A.method}</p></div>`;
+}
+
+/* ---------- 来源抽屉 ---------- */
+function showSource(id){
+  const s=DATA.sources[id];if(!s)return;
+  const dead=s.status==='已失效';
+  $('#sheet').innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
+  <span class="chip">${s.type}</span><span class="chip ${s.status==='已核验'?'ok':(dead?'warn':'')}">${s.status}</span>
+  <h3>${s.title}</h3>
+  <dl class="kv"><dt>作者或机构</dt><dd>${s.org}</dd><dt>发布日期</dt><dd>${s.date}</dd>${s.event?`<dt>事件日期</dt><dd>${s.event}</dd>`:''}<dt>定位</dt><dd>${s.locator}</dd><dt>核验日期</dt><dd>${s.checked}</dd>${s.reprints?`<dt>转载链接</dt><dd>${s.reprints} 个，不计为独立来源</dd>`:''}</dl>
+  <div class="quote">${s.quote}</div>
+  ${s.translation?`<div class="quote">译文：${s.translation}</div>`:''}
+  <p><b>能支持：</b>${s.supports}</p>${s.notSupport?`<p><b>不能支持：</b>${s.notSupport}</p>`:''}
+  ${dead?`<div class="alert warn"><b>来源已失效</b><p>${s.deadNote}</p></div>`:''}
+  ${s.status==='部分核验'?`<div class="alert over"><b>部分核验</b><p>${s.pendNote||'原文可打开，但定位或个别数字尚未核对。'}</p></div>`:''}
+  <p class="fine">${s.url}</p>`;
+  $('#sheet').classList.add('on');$('#mask').classList.add('on');
+}
+function closeSheet(){$('#sheet').classList.remove('on');$('#mask').classList.remove('on')}
+
+/* ---------- 启动 ---------- */
+show('home');
+</script>
+</body>
+</html>
